@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active = "zones" %}
+{% set zone_video = video %}
+{% block title %}Zone Editor · Table Occupancy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Table Zone Editor</h1>
+    <p>{{ video }} · {{ frame_w }}×{{ frame_h }} px</p>
+  </div>
+  <div class="controls">
+    <a class="btn" href="{{ url_for('index') }}">← Dashboard</a>
+    <button class="btn btn-primary" id="saveBtn">Save zones</button>
+  </div>
+</div>
+
+<div class="editor">
+  <section class="card canvas-wrap">
+    <!-- The canvas uses the ORIGINAL video resolution; CSS scales it to fit.
+         Clicks are converted back to video pixels in zones.js. -->
+    <canvas id="zoneCanvas" width="{{ frame_w }}" height="{{ frame_h }}"></canvas>
+    <div class="hint">
+      Click to add points around a table · click the first point or press <kbd>Enter</kbd> to close ·
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Esc</kbd> cancel · <kbd>Del</kbd> delete selected ·
+      draw on the <b>tabletop</b>; the dashed line is the seating area
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Draw</h2>
+      <div class="tool-group">
+        <input type="text" id="tableName" placeholder="Table name" aria-label="Table name">
+        <button class="btn btn-primary" id="closeBtn">Close polygon</button>
+      </div>
+      <div class="tool-group">
+        <button class="btn" id="undoBtn">Undo</button>
+        <button class="btn btn-danger" id="deleteBtn">Delete selected</button>
+        <button class="btn btn-danger" id="clearBtn">Clear all</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </section>
+
+    <section class="card">
+      <h2>Seating buffer <span class="h2-note" id="selName">· select a table</span></h2>
+      <!-- How far the seating area (dashed outline) extends around the tabletop -->
+      <div class="slider-row">
+        <input type="range" id="bufferSlider" min="0" max="150" step="5" value="50" disabled aria-label="Seating buffer">
+        <output id="bufferValue">50%</output>
+      </div>
+      <p class="help">% of the table's shorter side. Guests sit inside the dashed area, so it should
+        cover the chairs around the table but not the walkway or the bar.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tables (<span id="zoneCount">0</span>)</h2>
+      <ul class="zone-list" id="zoneList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Video settings <span class="h2-note">· optional</span></h2>
+      <!-- Empty = use the defaults from config.py -->
+      <div class="settings-grid">
+        <label for="setScore">Min. match score</label>
+        <input type="number" id="setScore" data-key="match_min_score" min="0" max="1" step="0.05">
+        <label for="setEnter">Occupied after (s)</label>
+        <input type="number" id="setEnter" data-key="enter_seconds" min="0" step="0.5">
+        <label for="setExit">Vacant after (s)</label>
+        <input type="number" id="setExit" data-key="exit_seconds" min="0" step="0.5">
+      </div>
+      <p class="help">Leave empty to use the defaults from config.py.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.ZONE = {
+    video: {{ video | tojson }},
+    frameSize: [{{ frame_w }}, {{ frame_h }}],
+    frameUrl: {{ url_for('first_frame', video=video) | tojson }},
+    apiUrl: {{ url_for('api_zones', video=video) | tojson }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/zones.js') }}"></script>
+{% endblock %}

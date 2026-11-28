@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% set active = "dashboard" %}
+{% set zone_video = current %}
+{% block title %}Dashboard · Table Occupancy{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Live Dashboard</h1>
+    <p>YOLO26m + ByteTrack · person detection matched to table zones</p>
+  </div>
+  <div class="controls">
+    <select id="videoSelect" aria-label="Video">
+      {% for v in videos %}
+      <option value="{{ v }}" {{ 'selected' if v == current }}>{{ v }}</option>
+      {% endfor %}
+    </select>
+    <a id="editZones" class="btn" href="{{ url_for('zone_editor', video=current) if current else '#' }}">Edit zones</a>
+    <form id="uploadForm" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+      <input id="fileInput" class="file-input" type="file" name="video" accept=".mp4,.avi,.mov,.mkv">
+      <button type="button" class="btn btn-primary" id="uploadBtn">Upload video</button>
+    </form>
+  </div>
+</div>
+
+<div id="noZones" class="notice" hidden>
+  <span>No table zones are defined for <b id="noZonesName"></b> yet. Only people are being detected.</span>
+  <a id="noZonesLink" class="btn btn-primary" href="#">Draw table zones</a>
+</div>
+<div id="errorBox" class="notice error" hidden></div>
+
+<div class="dash">
+  <section class="card feed-card">
+    <div class="feed-head">
+      <span class="feed-title" id="feedTitle">{{ current or "No video" }}</span>
+      <div class="feed-tools">
+        <!-- Overlay toggles: the frame is drawn on the server, so they are sent to /api/view -->
+        <label class="toggle"><input type="checkbox" data-view="labels" {{ 'checked' if view.labels }}><span>Labels</span></label>
+        <label class="toggle"><input type="checkbox" data-view="boxes" {{ 'checked' if view.boxes }}><span>Boxes</span></label>
+        <label class="toggle"><input type="checkbox" data-view="debug" {{ 'checked' if view.debug }}><span>Debug</span></label>
+        <span class="live off" id="liveBadge">LIVE</span>
+      </div>
+    </div>
+    <img class="feed" id="feed" src="{{ url_for('video_feed') }}" alt="Annotated video feed">
+    <div class="legend" id="debugLegend" {{ '' if view.debug else 'hidden' }}>
+      <span><i class="dash"></i>seating area</span>
+      <span><i class="dot full"></i>still</span>
+      <span><i class="dot"></i>moving</span>
+      <span><code>#id · table · score</code> (score = share of the box inside the seating area, "-" = no match)</span>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Occupancy</h2>
+      <div class="summary-big"><span id="occCount">0</span><small> / <span id="occTotal">0</span> tables</small></div>
+      <div class="bar"><div id="occBar"></div></div>
+      <div class="stats">
+        <div class="stat"><b id="occPct">0%</b><span>occupied</span></div>
+        <div class="stat"><b id="peopleCount">0</b><span>people</span></div>
+        <div class="stat"><b id="fps">0</b><span>FPS</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Tables</h2>
+      <div class="tables-grid" id="tables"><p class="empty">Waiting for data…</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.APP = {
+    pollMs: {{ poll_ms }},
+    zonesBase: "{{ url_for('index') }}zones/",
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

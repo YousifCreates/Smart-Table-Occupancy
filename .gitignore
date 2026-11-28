@@ -1,3 +1,44 @@
+# ======================================================================
+# Smart Restaurant Table Occupancy Detection - project rules
+# ======================================================================
+
+# ---- editor / IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ---- Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+env/
+flow-env/
+*-env/
+
+# ---- temporary files
+*.log
+*.db-journal
+tmp/
+temp/
+scratch/
+*.tmp
+
+# NOTE: videos/, zones/, outputs/, runs/, model weights (*.pt) and occupancy.db
+# are intentionally committed for now (to be cleaned up later).
+
+# ---- secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# ======================================================================
+# GitHub Python template (from the repository's initial commit)
+# ======================================================================
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

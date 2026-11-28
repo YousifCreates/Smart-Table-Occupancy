@@ -1,0 +1,11 @@
+# Install PyTorch with CUDA FIRST, from https://pytorch.org (pick your CUDA version there).
+# Tested with torch 2.11.0+cu128 on an RTX 3050 Laptop GPU (6 GB), Python 3.10.
+
+ultralytics>=8.4.220    # YOLO26 detection + ByteTrack tracking (tested 8.4.220)
+opencv-python>=4.10     # video reading, drawing, JPEG encoding
+numpy>=1.26             # frames / point arrays (tested 2.2.6)
+shapely>=2.0            # table polygons, seating areas, overlap scores (tested 2.1.2)
+flask>=3.0              # web app (tested 3.1.3)
+lap>=0.5.12             # fast linear assignment used by ByteTrack
+PyYAML>=6.0             # dataset YAML files in train/
+matplotlib>=3.8         # only for test.ipynb
